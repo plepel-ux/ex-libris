@@ -8,6 +8,8 @@ import { addNote, listNotes } from '../repositories/notes';
 import { addSession, changeStatus, deleteSession, listSessions, startReread, updateSession } from '../repositories/sessions';
 import { loadSettings, saveSetting } from '../repositories/settings';
 import { loadStatSessions } from '../repositories/stats';
+import { csvRows } from '../repositories/export';
+import { toCsv } from '../../domain/csv';
 
 async function freshDb() {
   const db = nodeDb();
@@ -177,5 +179,21 @@ describe('notes and settings', () => {
     await saveSetting(db, 'yearlyGoal', 40);
     await saveSetting(db, 'theme', 'dark');
     expect(await loadSettings(db)).toMatchObject({ yearlyGoal: 40, theme: 'dark' });
+  });
+});
+
+describe('csv export rows', () => {
+  it('summarises readings, latest rating, tags and authors per book', async () => {
+    const db = await freshDb();
+    const id = await createBook(db, { title: 'Der Zauberberg', authors: [{ name: 'Thomas Mann' }], pageCount: 1000, category: 'fiction' }, { tags: ['Klassiker'] });
+    await addSession(db, id, { status: 'finished', startedOn: '2020-01-01', finishedOn: '2020-03-01', rating: 6 });
+    await addSession(db, id, { status: 'finished', startedOn: '2025-01-01', finishedOn: '2025-02-01', rating: 9 });
+    await createBook(db, { title: 'Ohne Lektüre', authors: [] });
+    const rows = await csvRows(db);
+    expect(rows).toHaveLength(2);
+    const z = rows.find((r) => r.title === 'Der Zauberberg')!;
+    expect(z).toMatchObject({ authors: ['Thomas Mann'], readCount: 2, rating: 9, lastFinished: '2025-02-01', lastStarted: '2025-01-01', tags: ['Klassiker'], category: 'Belletristik' });
+    const csv = toCsv(rows);
+    expect(csv).toContain('Der Zauberberg;;Thomas Mann');
   });
 });

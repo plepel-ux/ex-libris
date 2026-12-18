@@ -6,6 +6,7 @@ import { expoDb } from '../../data/expoDb';
 import type { Db } from '../../data/db';
 import { DEFAULT_SETTINGS, loadSettings, saveSetting, type Settings } from '../../data/repositories/settings';
 import { subscribe } from '../../lib/events';
+import { cleanupOrphanCovers } from '../../storage/covers';
 import { ThemeProvider, useTheme } from '../../theme';
 import { Text } from '../../ui/Text';
 
@@ -41,6 +42,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (topics.includes('settings') || topics.includes('all')) reload();
     });
   }, [reload]);
+
+  // Once per start: remove cover files that no book references anymore (e.g. after a crash mid-save)
+  useEffect(() => {
+    db.all<{ f: string }>('SELECT cover_file AS f FROM books WHERE cover_file IS NOT NULL')
+      .then((rows) => cleanupOrphanCovers(new Set(rows.map((r) => r.f))))
+      .catch(() => undefined);
+  }, [db]);
 
   // Remember when user data last changed (for the backup reminder)
   useEffect(
