@@ -14,7 +14,9 @@ export function useQuery<T>(deps: Topic[], fn: () => Promise<T>, args: unknown[]
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);
   const fnRef = useRef(fn);
-  fnRef.current = fn;
+  useEffect(() => {
+    fnRef.current = fn;
+  });
   const seq = useRef(0);
 
   const load = useCallback(async () => {

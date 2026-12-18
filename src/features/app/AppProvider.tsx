@@ -1,5 +1,5 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { expoDb } from '../../data/expoDb';
@@ -74,7 +74,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 function Toast({ message, onDone }: { message: string | null; onDone: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (!message) return;
     Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }).start();
