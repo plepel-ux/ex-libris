@@ -78,7 +78,11 @@ function matches(subject: string, keyword: string): boolean {
 export function suggestGenre(subjects: string[]): string | null {
   const norm = subjects.map(normalize).filter(Boolean);
   if (norm.length === 0) return null;
+  // A novel about philosophy is still a novel: when subjects mark the book as fiction,
+  // only fiction genres (and audience genres without category) are considered.
+  const isFiction = norm.some((s) => matches(s, 'fiction') && !s.includes('nonfiction'));
   for (const [genre, keywords] of RULES) {
+    if (isFiction && BUILTIN_GENRES.find((g) => g.id === genre)?.category === 'nonfiction') continue;
     if (norm.some((s) => keywords.some((k) => matches(s, k)))) return genre;
   }
   return null;

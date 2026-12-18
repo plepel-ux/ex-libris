@@ -35,6 +35,8 @@ describe('genres', () => {
     expect(suggestGenre(['Fiction', 'Detective and mystery stories'])).toBe('crime');
     expect(suggestGenre(['Fiction', 'Germany, fiction'])).toBe('novel');
     expect(suggestGenre(['Stoics', 'Philosophy, Ancient'])).toBe('philosophy');
+    expect(suggestGenre(['Fiction', 'Philosophy', 'Sanatoriums'])).toBe('novel');
+    expect(suggestGenre(['Biography', 'Fiction'])).toBe('novel');
     expect(suggestGenre(['Accessible book'])).toBeNull();
     expect(suggestGenre([])).toBeNull();
   });
