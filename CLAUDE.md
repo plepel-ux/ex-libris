@@ -21,7 +21,7 @@
 | Dateien | **expo-file-system** (neue API: `File`, `Directory`, `Paths`) | Cover in `Paths.document/covers/`. Achtung SDK 58: `File.write()` ist async. |
 | Bilder | **expo-image** | Schnelles Rendern lokaler Dateien, Platzhalter, Übergänge. |
 | Icons | **lucide-react-native** + **react-native-svg** | Vorgabe; Icons sind Teil des JS-Bundles, offline. |
-| Diagramme | **react-native-gifted-charts** (+ react-native-svg, expo-linear-gradient) | Rein JS auf SVG-Basis, kein Skia nötig, deckt Balken, gestapelte Balken, Linie, Donut ab. Wird hinter eigenen Komponenten `src/ui/charts/*` gekapselt. **Kompatibilität mit SDK 58 in Schritt 1 per Spike prüfen**; Rückfall: eigene schlanke SVG-Diagramme (react-native-svg ist ohnehin installiert). |
+| Diagramme | **Eigene schlanke SVG-Diagramme** (`src/ui/charts/*`) auf Basis von react-native-svg | Entscheidung in Schritt 1 (18.12.2026): react-native-gifted-charts ist für SDK 58 / New Architecture nicht bestätigt und braucht zusätzlich expo-linear-gradient. Benötigt werden nur Balken, gestapelte Balken und Donut – das sind je ~80 Zeilen eigener Code, ohne zusätzliche Abhängigkeit und mit voller Kontrolle über das Design. |
 | Listen | **@shopify/flash-list** | Performance bei mehreren tausend Covern im Raster. Im Expo SDK enthalten. |
 | Schriften | **expo-font** (Config-Plugin, eingebettet) | Schriften werden beim Build in die APK eingebettet, kein Laden zur Laufzeit. |
 | Theme/Systemleisten | **expo-system-ui**, `react-native-safe-area-context`, **expo-status-bar** | Hell/Dunkel, Edge-to-Edge, Gestennavigation. |
