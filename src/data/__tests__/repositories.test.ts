@@ -1,6 +1,6 @@
 import { nodeDb } from '../../../test/nodeDb';
 import { getSchemaVersion, migrate } from '../migrate';
-import { LATEST_SCHEMA_VERSION } from '../migrations';
+import { LATEST_SCHEMA_VERSION, MIGRATIONS } from '../migrations';
 import {
   createBook, deleteBook, duplicateCandidates, getBook, listByStatus, listLibrary, moveInReadingList, setBookTags, updateBook,
 } from '../repositories/books';
@@ -195,5 +195,21 @@ describe('csv export rows', () => {
     expect(z).toMatchObject({ authors: ['Thomas Mann'], readCount: 2, rating: 9, lastFinished: '2025-02-01', lastStarted: '2025-01-01', tags: ['Klassiker'], category: 'Belletristik' });
     const csv = toCsv(rows);
     expect(csv).toContain('Der Zauberberg;;Thomas Mann');
+  });
+});
+
+describe('migration 002', () => {
+  it('upgrades a v1 database with data without losing anything', async () => {
+    const db = nodeDb();
+    await db.exec('PRAGMA foreign_keys = ON');
+    await migrate(db, { migrations: MIGRATIONS.slice(0, 1) });
+    expect(await getSchemaVersion(db)).toBe(1);
+    const id = await createBook(db, { title: 'Alt', authors: [{ name: 'A' }] });
+    await addSession(db, id, { status: 'finished', finishedOn: '2024-01-01', rating: 8 });
+    const res = await migrate(db);
+    expect(res).toEqual({ from: 1, to: 2 });
+    expect((await listLibrary(db))[0]).toMatchObject({ title: 'Alt', rating: 8, lastFinished: '2024-01-01' });
+    const idx = await db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_sessions_book_status'");
+    expect(idx).toHaveLength(1);
   });
 });

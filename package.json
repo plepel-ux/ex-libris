@@ -48,9 +48,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "jest",
-    "test:live": "LIVE=1 jest src/sources/openLibrary/__tests__/live.test.ts",
-    "prebuild": "expo prebuild -p android --clean",
-    "build:apk": "node scripts/build-apk.js"
+    "test:live": "node scripts/test-live.js",
+    "android:prebuild": "expo prebuild -p android --clean",
+    "build:apk": "node scripts/build-apk.js",
+    "keystore": "node scripts/create-keystore.js"
   },
   "private": true,
   "jest": {
