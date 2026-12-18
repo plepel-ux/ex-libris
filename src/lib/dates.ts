@@ -76,3 +76,28 @@ export function yearProgress(now = new Date()): number {
   const end = new Date(now.getFullYear() + 1, 0, 1).getTime();
   return (now.getTime() - start) / (end - start);
 }
+
+/** Parses German input: "12.03.2026" (day), "03.2026" (month), "2026" (year). Returns ISO date or null. */
+export function parseGermanDate(input: string, precision: DatePrecision): string | null {
+  const s = input.trim();
+  let iso: string | null = null;
+  if (precision === 'year') {
+    const m = s.match(/^(\d{4})$/);
+    if (m) iso = `${m[1]}-01-01`;
+  } else if (precision === 'month') {
+    const m = s.match(/^(\d{1,2})[./-](\d{4})$/);
+    if (m) iso = `${m[2]}-${m[1].padStart(2, '0')}-01`;
+  } else {
+    const m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if (m) iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  }
+  return iso && isValidIsoDate(iso) ? iso : null;
+}
+
+export function toGermanInput(iso: string | null | undefined, precision: DatePrecision | null): string {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  if (precision === 'year') return y;
+  if (precision === 'month') return `${m}.${y}`;
+  return `${d}.${m}.${y}`;
+}

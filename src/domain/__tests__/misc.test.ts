@@ -65,3 +65,21 @@ describe('csv', () => {
     expect(csv).toContain(';4,5;ja;');
   });
 });
+
+import { formatDate, parseGermanDate, toGermanInput, truncateDate } from '../../lib/dates';
+
+describe('dates', () => {
+  it('parses and formats German dates with precision', () => {
+    expect(parseGermanDate('3.4.2025', 'day')).toBe('2025-04-03');
+    expect(parseGermanDate('31.02.2025', 'day')).toBeNull();
+    expect(parseGermanDate('04.2025', 'month')).toBe('2025-04-01');
+    expect(parseGermanDate('2019', 'year')).toBe('2019-01-01');
+    expect(parseGermanDate('abc', 'day')).toBeNull();
+    expect(toGermanInput('2025-04-03', 'day')).toBe('03.04.2025');
+    expect(toGermanInput('2025-04-01', 'month')).toBe('04.2025');
+    expect(formatDate('2026-03-12', 'day')).toBe('12. März 2026');
+    expect(formatDate('2019-03-01', 'month')).toBe('März 2019');
+    expect(formatDate('2019-01-01', 'year')).toBe('2019');
+    expect(truncateDate('2019-07-15', 'year')).toBe('2019-01-01');
+  });
+});
