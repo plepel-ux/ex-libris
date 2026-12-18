@@ -12,6 +12,24 @@ function firstExisting(paths) {
   return paths.find((p) => p && fs.existsSync(p));
 }
 
+/** Android Studio installed in a custom folder one level below a drive root, e.g. D:\\Tools\\Android Studio. */
+function customStudioJbr() {
+  if (!isWin) return [];
+  const out = [];
+  for (const drive of ['C:\\', 'D:\\', 'E:\\']) {
+    let entries = [];
+    try {
+      entries = fs.readdirSync(drive, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const e of entries) {
+      if (e.isDirectory()) out.push(path.join(drive, e.name, 'Android Studio', 'jbr'));
+    }
+  }
+  return out;
+}
+
 function findJavaHome() {
   if (process.env.JAVA_HOME && fs.existsSync(process.env.JAVA_HOME)) return process.env.JAVA_HOME;
   return firstExisting([
@@ -19,6 +37,7 @@ function findJavaHome() {
     isWin && path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Android Studio', 'jbr'),
     process.platform === 'darwin' && '/Applications/Android Studio.app/Contents/jbr/Contents/Home',
     '/opt/android-studio/jbr',
+    ...customStudioJbr(),
   ]);
 }
 
